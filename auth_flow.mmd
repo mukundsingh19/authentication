@@ -1,7 +1,47 @@
 flowchart TD
-    A[Registration Start] -->|Fill details| B(Enter Email and Password)
-    B --> C{Check Email Validity}
-    C -->|One| D(Invalid Email)
-    C -->|Two| E[iPhone]
-    C -->|Three| F[fa:fa-car Car]
-  
+
+    %% Subgraph 1: User Registration
+    subgraph USER_REGISTRATION["1. USER REGISTRATION"]
+        direction LR
+        RegStart([Registration Start]) --> RegEnter[Enter Email and Password]
+        RegEnter --> RegCheck{Check Email Validity}
+        RegCheck -- No --> RegInvalid([Invalid Email])
+        RegCheck -- Yes --> RegSend[Send Verification Link]
+        RegSend --> RegClick[Click Verification Link]
+        RegClick --> RegDone([Account Created])
+    end
+
+    %% Subgraph 2: Login Process
+    subgraph LOGIN_PROCESS["2. LOGIN PROCESS"]
+        direction LR
+        LoginStart([Login Start]) --> LoginEnter[Enter Login Email and Password]
+        LoginEnter --> LoginCheck{Check Credentials}
+        LoginCheck -- No --> LoginInvalid([Invalid Login])
+        LoginCheck -- Yes --> OTPGen[Generate OTP]
+        OTPGen --> OTPSend[Send OTP to Email]
+        OTPSend --> OTPEnter[Enter OTP]
+        OTPEnter --> OTPVal{Validate OTP}
+        OTPVal -- No --> OTPInvalid([Invalid OTP])
+    end
+
+    %% Subgraph 3: Token Generation
+    subgraph TOKEN_GENERATION["3. TOKEN GENERATION"]
+        direction LR
+        TokAccess[Create Access Token] --> TokRefresh[Create Refresh Token]
+        TokRefresh --> TokSend[Send Tokens to User]
+        TokSend --> TokLoggedIn([User Logged In])
+    end
+
+    %% Subgraph 4: Session Management
+    subgraph SESSION_MANAGEMENT["4. SESSION MANAGEMENT"]
+        direction LR
+        SessUse[Use Access Token for API Requests] --> SessCheck{Access Token Expired}
+        SessCheck -- No --> SessUse
+        SessCheck -- Yes --> SessRefresh[Use Refresh Token to Generate Access Token]
+        SessRefresh --> SessUse
+    end
+
+    %% Vertical connections between stacked phases
+    USER_REGISTRATION --> LOGIN_PROCESS
+    OTPVal -- Yes --> TOKEN_GENERATION
+    TOKEN_GENERATION --> SESSION_MANAGEMENT
